@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehab Workout Tracker</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    padding:20px;
+    color:#222;
+}
+
+.container{
+    max-width:850px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    background:#1976d2;
+    color:white;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.progressBox{
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.progressBar{
+    height:18px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:#4caf50;
+    transition:.3s;
+}
+
+.card{
+    background:white;
+    margin-bottom:15px;
+    border-radius:12px;
+    padding:15px;
+    box-shadow:0 2px 5px rgba(0,0,0,.08);
+}
+
+.exercise{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+}
+
+.exerciseName{
+    font-weight:600;
+    width:55%;
+}
+
+.details{
+    font-size:13px;
+    color:#666;
+    margin-top:3px;
+}
+
+.sets{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.sets input{
+    width:22px;
+    height:22px;
+}
+
+@media(max-width:650px){
+
+.exercise{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.exerciseName{
+    width:100%;
+}
+
+button{
+    font-size:15px;
+}
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏋️ Rehab Workout Tracker</h1>
+
+<div class="controls">
+<button onclick="showWorkout('A')">Rehab A</button>
+<button onclick="showWorkout('B')">Rehab B</button>
+<button onclick="resetWorkout()">Reset</button>
+</div>
+
+<div class="progressBox">
+<b>Today's Progress</b>
+<div class="progressBar">
+<div class="progress" id="progress"></div>
+</div>
+<p id="percent" style="margin-top:10px;">0%</p>
+</div>
+
+<div id="workout"></div>
+
+</div>
+
+<script>
+
+const rehabA=[
+["Wall Slides","3 x 12","45 sec",3],
+["Serratus Wall Slides","3 x 10","45 sec",3],
+["Face Pull","3 x 15","60 sec",3],
+["Band External Rotation","3 x 15","45 sec",3],
+["Prone Y Raise","3 x 12","60 sec",3],
+["Incline Push-up","3 x 8-12","90 sec",3],
+["McGill Curl-up","3 x 10","30 sec",3],
+["Side Plank","3 x 30 sec","45 sec",3],
+["Bird Dog","3 x 10","30 sec",3]
+];
+
+const rehabB=[
+["Single-leg Glute Bridge","3 x 10","45 sec",3],
+["Bulgarian Split Squat","3 x 8","90 sec",3],
+["Lateral Band Walk","3 x 15","45 sec",3],
+["Romanian Deadlift","3 x 10","90 sec",3],
+["Sciatic Nerve Glide","2 x 15","20 sec",2],
+["Piriformis Stretch","2 x 30 sec","-",2],
+["Hip Flexor Stretch","2 x 40 sec","-",2],
+["Hamstring Stretch","2 x 30 sec","-",2],
+["Doorway Pec Stretch","2 x 30 sec","-",2],
+["Lat Stretch","2 x 30 sec","-",2]
+];
+
+let current=rehabA;
+
+function showWorkout(type){
+
+current=(type==="A")?rehabA:rehabB;
+
+const div=document.getElementById("workout");
+
+div.innerHTML="";
+
+current.forEach((e,i)=>{
+
+let html=`
+<div class="card">
+<div class="exercise">
+
+<div>
+
+<div class="exerciseName">${e[0]}</div>
+
+<div class="details">
+${e[1]} • Rest ${e[2]}
+</div>
+
+</div>
+
+<div class="sets">
+`;
+
+for(let j=0;j<e[3];j++){
+
+html+=`<input type="checkbox" onchange="updateProgress()">`;
+
+}
+
+html+=`
+</div>
+
+</div>
+</div>
+`;
+
+div.innerHTML+=html;
+
+});
+
+updateProgress();
+
+}
+
+function updateProgress(){
+
+const checks=document.querySelectorAll("input[type=checkbox]");
+
+let total=checks.length;
+
+let done=0;
+
+checks.forEach(c=>{
+if(c.checked) done++;
+});
+
+let pct=0;
+
+if(total>0)
+pct=Math.round(done/total*100);
+
+document.getElementById("progress").style.width=pct+"%";
+
+document.getElementById("percent").innerHTML=`${done} / ${total} sets completed (${pct}%)`;
+
+}
+
+function resetWorkout(){
+
+document.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);
+
+updateProgress();
+
+}
+
+showWorkout("A");
+
+</script>
+
+</body>
+</html>
